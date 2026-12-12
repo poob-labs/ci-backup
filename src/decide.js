@@ -25,9 +25,13 @@ export function stuckJob(job, now) {
   return Number.isFinite(created) && now - created > STUCK_AFTER_MS;
 }
 
-// Whether a stuck run may be started again (A4): not already a re-run,
-// and not the canary, which must run on the pool.
-export const restartable = (run) => Number(run?.run_attempt ?? 1) < 2 && !String(run?.path ?? "").endsWith(`/${CANARY}`);
+// The repo whose runner-canary.yml is the canary (spec: poob-labs/org).
+export const CANARY_REPO = "org";
+
+// Whether a stuck run in repo may be started again (A4): not already a
+// re-run, and not the canary (that workflow in poob-labs/org alone), which
+// must run on the pool.
+export const restartable = (run, repo) => Number(run?.run_attempt ?? 1) < 2 && !(repo === CANARY_REPO && String(run?.path ?? "").endsWith(`/${CANARY}`));
 
 // CI_BACKUP's value as the watcher wrote it, or null when it can't be
 // read: not JSON, or no `when` (a time) or either value as a string (A7).

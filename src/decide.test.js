@@ -33,10 +33,14 @@ test("property: a job is stuck only past 10 minutes, whatever its age", () => {
 });
 
 test("a run starts again once, and never the canary", () => {
-  assert.ok(restartable({ run_attempt: 1, path: ".github/workflows/check.yml" }));
-  assert.ok(restartable({}));
-  assert.ok(!restartable({ run_attempt: 2, path: ".github/workflows/check.yml" }));
-  assert.ok(!restartable({ run_attempt: 1, path: ".github/workflows/runner-canary.yml" }));
+  assert.ok(restartable({ run_attempt: 1, path: ".github/workflows/check.yml" }, "app"));
+  assert.ok(restartable({}, "app"));
+  assert.ok(!restartable({ run_attempt: 2, path: ".github/workflows/check.yml" }, "app"));
+  assert.ok(!restartable({ run_attempt: 1, path: ".github/workflows/runner-canary.yml" }, "org"));
+});
+
+test("a workflow named runner-canary.yml in another repo isn't the canary", () => {
+  assert.ok(restartable({ run_attempt: 1, path: ".github/workflows/runner-canary.yml" }, "app"));
 });
 
 test("CI_BACKUP reads only as the watcher writes it", () => {

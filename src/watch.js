@@ -166,7 +166,7 @@ async function restart(github, stuck, { sleep, now }) {
   const counts = { started: 0, failed: 0 };
   let waiting = [];
   for (const { repo, run } of stuck) {
-    if (!restartable(run)) continue;
+    if (!restartable(run, repo)) continue;
     const path = `/repos/${OWNER}/${repo}/actions/runs/${run.id}`;
     try {
       await github.post(`${path}/cancel`);
