@@ -17,11 +17,11 @@ on:
 permissions:
   contents: read
 
-# One look at a time. `queue: max` keeps every waiting look in line
-# (GitHub otherwise replaces a waiting run with the next one).
+# One look at a time. A look that's waiting can be replaced by the next
+# one, which is fine: every look does the same job. (`queue: max` was
+# here; GitHub never ran the schedule with it, issue 9.)
 concurrency:
   group: watch
-  queue: max
   cancel-in-progress: false
 
 jobs:
