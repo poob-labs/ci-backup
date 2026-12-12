@@ -39,6 +39,12 @@ test("a run starts again once, and never the canary", () => {
   assert.ok(!restartable({ run_attempt: 1, path: ".github/workflows/runner-canary.yml" }, "org"));
 });
 
+test("the canary's path with a ref after it is still the canary", () => {
+  assert.ok(!restartable({ run_attempt: 1, path: ".github/workflows/runner-canary.yml@main" }, "org"));
+  assert.ok(!restartable({ run_attempt: 1, path: ".github/workflows/runner-canary.yml@refs/heads/main" }, "org"));
+  assert.ok(restartable({ run_attempt: 1, path: ".github/workflows/check.yml@main" }, "org"));
+});
+
 test("a workflow named runner-canary.yml in another repo isn't the canary", () => {
   assert.ok(restartable({ run_attempt: 1, path: ".github/workflows/runner-canary.yml" }, "app"));
 });
