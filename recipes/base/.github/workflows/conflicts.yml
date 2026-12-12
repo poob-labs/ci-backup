@@ -1,0 +1,38 @@
+name: conflicts
+
+# After each push to main (a merge), every open pull request into main is
+# asked whether it can still be merged. One that can't gets one comment
+# saying it now conflicts with main and that merging main in is the fix.
+# A Claude thread watching its pull request is woken by a comment, not by
+# a conflict: the comment is how it hears. The shared action
+# (poob-labs/org/actions/conflicts) does it, once per head commit, and a
+# pull request it can't read is a warning in the log, never a red run.
+#
+# It checks out nothing and runs no pull request's code. GitHub's own
+# token asks for what the job uses, nothing else:
+#   contents: read        the runner downloads the action from
+#                         poob-labs/org, a private repo, with this token
+#   pull-requests: write  reading the pull requests and writing the comment
+#
+# A newer push replaces a run still going: it asks about every pull
+# request again anyway.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: conflicts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tell:
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON_SMALL || vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 10
+    steps:
+      - name: Tell each open pull request that now conflicts
+        uses: poob-labs/org/actions/conflicts@main

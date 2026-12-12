@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "deny": [
+      "Read(**/.env*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)"
+    ],
+    "allow": [
+      "CronDelete",
+      "TaskStop"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CLAUDE_CODE_REMOTE\" ] || exit 0; if bash \"$CLAUDE_PROJECT_DIR/scripts/check.sh\" --install >&2; then echo 'Dependencies ready (scripts/check.sh --install).'; else echo 'Installing dependencies failed: run scripts/check.sh --install to see why.'; fi",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "out=$(bash \"$CLAUDE_PROJECT_DIR/scripts/check.sh\" 2>&1) || { echo \"$out\" | tail -n 40 >&2; fails=$(echo \"$out\" | grep -E '^\\s*✖ ' | grep -v '# task' | head -20); [ -n \"$fails\" ] && printf 'What failed (todo tests of later tasks left out):\\n%s\\n' \"$fails\" >&2; echo 'scripts/check.sh failed (its last 40 lines, and what failed, are above). Fix the cause before you stop.' >&2; exit 2; }",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/cloud-allow.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

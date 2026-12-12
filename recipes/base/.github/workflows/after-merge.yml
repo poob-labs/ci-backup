@@ -1,0 +1,36 @@
+name: after-merge
+
+# A merged pull request whose "## After merge" section has real steps (not
+# empty, not "none"; the Claude Code footer doesn't count) gets the
+# after-merge label. The thread that opened the pull request runs the
+# steps, then flips the label to after-merge-done. The shared action
+# (poob-labs/org/actions/after-merge-label) does it, and first makes sure
+# both labels exist with their colours. A pull request with no steps gets
+# nothing, and nothing is sent to GitHub. A label it can't make or add
+# fails the job, naming the pull request: the label is how anyone sees
+# there are steps to run.
+#
+# It reads the body from the event and never checks out the pull request's
+# code. GitHub's own token asks for what the job uses, nothing else:
+#   contents: read        the runner downloads the action from
+#                         poob-labs/org, a private repo, with this token
+#   pull-requests: write  adding the label to the pull request
+#   issues: write         making the two labels (labels are the issues API's)
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  label:
+    if: github.event.pull_request.merged == true
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON_SMALL || vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 5
+    steps:
+      - name: Label if the after-merge section has steps
+        uses: poob-labs/org/actions/after-merge-label@main

@@ -1,0 +1,1 @@
+Before any work here, read `docs/WORKING.md`: it says how work is done.

@@ -1,0 +1,61 @@
+name: check
+
+# The one required status, `check`: one job that runs the shared gate action
+# (poob-labs/org/actions/gate). In that one job it runs:
+#
+#   the body check   the body ends with an "## After merge" section
+#   the install      bash scripts/check.sh --install
+#   the check        bash scripts/check.sh
+#   the Codex wait   up to 10 minutes for Codex's review of the head commit
+#
+# A draft waits: it gets the body check only, and `check` stays red, saying
+# the check runs when the draft is marked ready. So the working order is:
+# run scripts/check.sh yourself, open a draft, ask Codex with a comment
+# ("@codex review"), fix what it finds, mark it ready. The install and the
+# check then run once, and a green pull request merges itself.
+#
+# Each result is also a commit status on the pull request's head commit
+# (check/pr-body, check/gate, check/codex). check/codex is always green and
+# never holds anything: Codex's findings hold the merge as review
+# conversations that must be resolved. No label is needed for anything. A
+# body edit on a commit that already passed doesn't run the install and
+# the check again. A push to main runs the install and the check only.
+#
+# The checkout is GitHub's merge commit with two commits of history: its
+# first parent is the base branch's tip. GitHub's token can read the code,
+# read the pull request's comments (for Codex's answer) and write commit
+# statuses, nothing else.
+
+on:
+  pull_request:
+    # ready_for_review runs the check when a draft is marked ready; edited
+    # is here so a fixed body runs the body check again.
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+jobs:
+  check:
+    # Skipped on a closed pull request.
+    if: github.event_name == 'push' || github.event.pull_request.state == 'open'
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    # The check, then up to 10 minutes waiting for Codex.
+    timeout-minutes: 30
+    concurrency:
+      group: check-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # poob-labs/org uses its own copy of the gate, so a change to the gate
+      # checks itself before it merges; every other repo uses main's.
+      - uses: poob-labs/org/actions/gate@main
+        with:
+          drafts: wait

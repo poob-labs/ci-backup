@@ -1,0 +1,21 @@
+# The template's own .gitignore. New projects get recipes/base/.gitignore.
+
+# Secrets and local config: never committed
+.env
+.env.*
+!.env.example
+
+# Claude Code: settings.json is committed, personal overrides aren't
+.claude/settings.local.json
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Logs and scratch
+*.log
+tmp/

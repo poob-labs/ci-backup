@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The shape the template's own .github/dependabot.yml must keep (issue #170, spec A27); test/dependabot_test.sh checks it with check-jsonschema. Every entry: weekly, on a new project's day and time (Monday 6am New York time). The actions: one group, one pull request per action across every folder (group-by: dependency-name), since the root workflows must stay copies of base's; at most two open. Any other entry, should one come back: one group, every package and every kind of update in one bundle; at most two open.",
+  "type": "object",
+  "required": ["version", "updates"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 2 },
+    "updates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["package-ecosystem", "schedule", "open-pull-requests-limit", "groups"],
+        "not": { "required": ["multi-ecosystem-group"] },
+        "properties": {
+          "schedule": {
+            "const": { "interval": "weekly", "day": "monday", "time": "06:00", "timezone": "America/New_York" }
+          },
+          "open-pull-requests-limit": { "type": "integer", "minimum": 1 },
+          "groups": { "type": "object" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "package-ecosystem": { "const": "github-actions" } } },
+            "then": {
+              "properties": {
+                "open-pull-requests-limit": { "maximum": 2 },
+                "groups": {
+                  "minProperties": 1,
+                  "maxProperties": 1,
+                  "additionalProperties": { "const": { "group-by": "dependency-name" } }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": { "package-ecosystem": { "not": { "const": "github-actions" } } }
+            },
+            "then": {
+              "properties": {
+                "open-pull-requests-limit": { "maximum": 2 },
+                "groups": {
+                  "minProperties": 1,
+                  "maxProperties": 1,
+                  "additionalProperties": { "const": { "patterns": ["*"], "update-types": ["major", "minor", "patch"] } }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

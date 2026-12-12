@@ -1,0 +1,28 @@
+# The template's own Dependabot settings, on the `own` list in
+# scripts/check.sh. A new project gets recipes/base/.github/dependabot.yml.
+#
+# The template pins only actions now (spec A27: no stack recipes, so no
+# npm, pip or Docker packages of its own). Its one entry runs on the same
+# day and time as a new project's (Monday, 6am New York time) and keeps at
+# most two pull requests open. test/dependabot_test.sh holds this file to
+# that shape.
+version: 2
+updates:
+  # The actions. The root workflows are copies of the ones in recipes/base/,
+  # so a bump has to land in both folders in the same pull request or the
+  # root check fails. Only group-by: dependency-name does that across
+  # folders, and it makes one PR per action: two actions are pinned
+  # (checkout, create-github-app-token), so at most two PRs a week.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /recipes/base/.github/workflows
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/New_York
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        group-by: dependency-name

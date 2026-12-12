@@ -1,0 +1,43 @@
+name: auto-merge
+
+# Turns on auto-merge (squash) when a pull request opens, reopens or is
+# marked ready, so it merges itself once `check` is green. The shared action
+# (poob-labs/org/actions/auto-merge) does it only when the repo's `merge`
+# property is `auto`; for `justin` or a draft it does nothing and says why,
+# and a property it can't read fails the job so it's seen. A pull request
+# that is already green is merged at once, in repos with a required check.
+# Dependabot's pull requests are treated the same.
+#
+# The merge bot's token does the work, so a merge starts workflows on main.
+# Its key and client id are org-wide (MERGE_BOT_PRIVATE_KEY is in both the
+# Actions and the Dependabot store). This job never checks out the pull
+# request's code, and it uses the action from main, even in poob-labs/org,
+# so a pull request can't run its own code with the bot's token. GitHub's
+# own token only reads contents: the runner downloads the action from a
+# private repo with it, and with no permissions at all that download fails
+# ("An action could not be found"). It writes nothing. The bot's token holds
+# only what the bot has: contents and pull requests write.
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  enable:
+    if: github.event.pull_request.draft == false
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON_SMALL || vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 5
+    steps:
+      - name: The merge bot's token
+        id: token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.MERGE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.MERGE_BOT_PRIVATE_KEY }}
+      - name: Turn on auto-merge when merge is auto
+        uses: poob-labs/org/actions/auto-merge@main
+        with:
+          token: ${{ steps.token.outputs.token }}
