@@ -269,6 +269,19 @@ test("A4: a run that won't cancel is counted and left; the others still go", T2,
   assert.match(result.lines[0], /1/, "the line counts what it couldn't start again");
 });
 
+test("A4: a run that cancels but won't re-run is counted and left; the others still go", T2, async () => {
+  const state = org();
+  const stuck = addRun(state, "secret-app", { jobs: [{ labels: ["pool"], minutes: 15 }] });
+  const fine = addRun(state, "pooblabs", { jobs: [{ labels: ["pool"], minutes: 15 }] });
+  state.refuse[`^POST /repos/${OWNER}/secret-app/actions/runs/${stuck.id}/rerun`] = 500;
+  const result = await look(state);
+  assert.equal(holds(result, state), "switched on");
+  assert.ok(result.writes.some((call) => keyOf(call) === `POST /repos/${OWNER}/secret-app/actions/runs/${stuck.id}/cancel`), "it was cancelled");
+  assert.equal(stuck.run_attempt, 1);
+  assert.equal(fine.run_attempt, 2, "the other run started again");
+  assert.match(result.lines[0], /1/, "the line counts what it couldn't start again");
+});
+
 test("A4: while on, a newly stuck run is started again too", T2, async () => {
   const state = org();
   backupOn(state);
