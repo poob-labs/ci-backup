@@ -1,42 +1,77 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { main } from "./watch.js";
+import { main, CANCEL_WAIT_MS } from "./watch.js";
 import { startStandIn } from "../test/stand-in.js";
 
-const run = async (env) => {
+// A small org for the cases the acceptance tests' fake org doesn't reach:
+// one pool runner (online or not), no repos unless given, the two values.
+function routes({ online = true, groups = [{ id: 2, name: "pool" }], repos = [], runs = {}, jobs = {}, runStatus = "in_progress", variables = {} } = {}) {
+  const vars = { CI_RUNS_ON: '"x"', CI_RUNS_ON_SMALL: '"y"', ...variables };
+  return new Proxy(
+    {},
+    {
+      get: () => (call) => {
+        const path = call.path.split("?")[0];
+        const k = `${call.method} ${path}`;
+        let m;
+        if (k === "GET /orgs/poob-labs/actions/runner-groups") return { body: { runner_groups: groups } };
+        if (k === "GET /orgs/poob-labs/actions/runner-groups/2/runners") return { body: { runners: [{ status: online ? "online" : "offline", labels: [{ name: "pool" }] }] } };
+        if (k === "GET /installation/repositories") return { body: { repositories: repos } };
+        if ((m = k.match(/^GET \/orgs\/poob-labs\/actions\/variables\/(\w+)$/))) return vars[m[1]] === undefined ? { status: 404, body: {} } : { body: { name: m[1], value: vars[m[1]] } };
+        if ((m = k.match(/^GET \/repos\/poob-labs\/(\w+)\/actions\/runs$/))) return { body: { workflow_runs: call.path.includes("status=queued") ? (runs[m[1]] ?? []) : [] } };
+        if ((m = k.match(/^GET \/repos\/poob-labs\/\w+\/actions\/runs\/(\d+)\/jobs$/))) return { body: { jobs: jobs[m[1]] ?? [] } };
+        if (/^GET \/repos\/poob-labs\/\w+\/actions\/runs\/\d+$/.test(k)) return { body: { status: runStatus } };
+        if (call.method !== "GET") return { status: call.method === "POST" && path.endsWith("/variables") ? 201 : 204 };
+        return null;
+      },
+    },
+  );
+}
+
+async function run(setup, extra = {}) {
+  const gh = await startStandIn(routes(setup));
   const lines = [];
-  const code = await main({ env, out: (text) => lines.push(text) });
-  return { code, lines };
-};
+  try {
+    const code = await main({ env: { BOT_TOKEN: "t0ken", GITHUB_API_URL: gh.url }, out: (text) => lines.push(text), ...extra });
+    return { code, lines, calls: gh.calls };
+  } finally {
+    await gh.close();
+  }
+}
+
+const stuck = () => ({
+  repos: [{ name: "app", owner: { login: "poob-labs" } }, { name: "theirs", owner: { login: "someone-else" } }],
+  runs: { app: [{ id: 7, run_attempt: 1, path: ".github/workflows/check.yml" }] },
+  jobs: { 7: [{ status: "queued", labels: ["pool"], created_at: new Date(Date.now() - 20 * 60 * 1000).toISOString() }] },
+});
 
 test("with no token it says so in one line and fails", async () => {
-  const { code, lines } = await run({});
+  const lines = [];
+  const code = await main({ env: {}, out: (text) => lines.push(text) });
   assert.equal(code, 1);
   assert.equal(lines.length, 1);
   assert.match(lines[0], /^error: no BOT_TOKEN/);
 });
 
-test("signed in, it prints one line and passes", async () => {
-  const gh = await startStandIn({ "GET /installation/repositories": { body: { total_count: 0, repositories: [] } } });
-  try {
-    const { code, lines } = await run({ BOT_TOKEN: "t0ken", GITHUB_API_URL: gh.url });
-    assert.equal(code, 0);
-    assert.deepEqual(lines, ["off: the watcher can reach GitHub; the look itself is built in task 2"]);
-    assert.equal(gh.calls[0].authorization, "Bearer t0ken");
-  } finally {
-    await gh.close();
-  }
+test("pool up and backup off: one off line, nothing written", async () => {
+  const { code, lines, calls } = await run({});
+  assert.equal(code, 0);
+  assert.deepEqual(lines, ["off: the pool is up"]);
+  assert.ok(calls.every((call) => call.method === "GET" && call.authorization === "Bearer t0ken"));
 });
 
-test("a refused sign-in is one line with GitHub's status, never the token", async () => {
-  const gh = await startStandIn({ "GET /installation/repositories": { status: 401, body: { message: "Bad credentials" } } });
-  try {
-    const { code, lines } = await run({ BOT_TOKEN: "t0ken", GITHUB_API_URL: gh.url });
-    assert.equal(code, 1);
-    assert.deepEqual(lines, ["error: couldn't sign in: GitHub answered 401"]);
-  } finally {
-    await gh.close();
-  }
+test("no group called pool is no pool runner online", async () => {
+  const { lines } = await run({ groups: [{ id: 1, name: "Default" }] });
+  assert.match(lines[0], /^switched on: no pool runner online$/);
+});
+
+test("a refused sign-in is one line with the step and GitHub's status, never the token", async () => {
+  const gh = await startStandIn(new Proxy({}, { get: () => ({ status: 401, body: { message: "Bad credentials" } }) }));
+  const lines = [];
+  const code = await main({ env: { BOT_TOKEN: "t0ken", GITHUB_API_URL: gh.url }, out: (text) => lines.push(text) });
+  await gh.close();
+  assert.equal(code, 1);
+  assert.deepEqual(lines, ["error: couldn't read CI_BACKUP: GitHub answered 401"]);
 });
 
 test("anything else going wrong is still one line", async () => {
@@ -49,7 +84,37 @@ test("anything else going wrong is still one line", async () => {
     },
   });
   assert.equal(code, 1);
-  assert.deepEqual(lines, ["error: couldn't sign in: couldn't reach GitHub"]);
+  assert.deepEqual(lines, ["error: couldn't read CI_BACKUP: couldn't reach GitHub"]);
+});
+
+test("a fault that isn't GitHub's is one line too", async () => {
+  const { code, lines } = await run({ online: false }, { now: () => Number.NaN });
+  assert.equal(code, 1);
+  assert.deepEqual(lines, ["error: something went wrong"]);
+});
+
+test("a runner value that isn't there stops the switch before anything is written", async () => {
+  const { code, lines, calls } = await run({ online: false, variables: { CI_RUNS_ON_SMALL: undefined } });
+  assert.equal(code, 1);
+  assert.deepEqual(lines, ["error: couldn't read the runner values: GitHub answered 404"]);
+  assert.ok(calls.every((call) => call.method === "GET"));
+});
+
+test("a run still cancelling after 2 minutes is counted and left, waiting in between", async () => {
+  let clock = Date.now();
+  const naps = [];
+  const { code, lines, calls } = await run(stuck(), {
+    now: () => clock,
+    sleep: async (ms) => {
+      naps.push(ms);
+      clock += ms;
+    },
+  });
+  assert.equal(code, 0);
+  assert.match(lines[0], /^switched on: a job waited over 10 minutes for the pool; started 0 runs again, 1 couldn't be$/);
+  assert.ok(naps.length > 0 && naps.reduce((a, b) => a + b, 0) >= CANCEL_WAIT_MS);
+  assert.ok(!calls.some((call) => call.path.endsWith("/rerun-failed-jobs")));
+  assert.ok(!calls.some((call) => call.path.includes("/theirs/")), "another owner's repo is never read");
 });
 
 test("the entry runs one look with the process's own settings and sets the exit status", async (t) => {

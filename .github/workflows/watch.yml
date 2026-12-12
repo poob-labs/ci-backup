@@ -1,0 +1,46 @@
+name: watch
+
+# The watcher (docs/SPEC.md A1): every 5 minutes and by hand, one look at
+# the home runner pool. When the pool can't take jobs it moves org CI to
+# GitHub's machines; once a pool runner is back and the canary has passed,
+# it moves CI back. It runs only from main, always on GitHub's machines,
+# one run at a time, signed in as the backup bot, whose key is the secret
+# of this repo's environment `backup`, which only main may use. This repo
+# is public, so every run's log is too: the watcher prints one line, the
+# mode and why, and nothing else.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: backup
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - id: bot
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.BACKUP_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BACKUP_BOT_PRIVATE_KEY }}
+          owner: poob-labs
+      - name: Look
+        env:
+          BOT_TOKEN: ${{ steps.bot.outputs.token }}
+        run: node src/cli.js
