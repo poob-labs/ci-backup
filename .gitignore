@@ -1,5 +1,3 @@
-# The template's own .gitignore. New projects get recipes/base/.gitignore.
-
 # Secrets and local config: never committed
 .env
 .env.*
@@ -19,3 +17,6 @@ Thumbs.db
 # Logs and scratch
 *.log
 tmp/
+
+# The stack's entries go below, added by the project's first build.
+node_modules/

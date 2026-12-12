@@ -1,0 +1,4 @@
+# The lowest line coverage the tests may have, in percent: scripts/check.sh's
+# test step fails below it. It only goes up. When the check says coverage is
+# above it, raise it in that pull request.
+100

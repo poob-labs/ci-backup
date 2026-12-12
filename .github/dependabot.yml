@@ -1,28 +1,42 @@
-# The template's own Dependabot settings, on the `own` list in
-# scripts/check.sh. A new project gets recipes/base/.github/dependabot.yml.
+# Keeps the pinned versions moving, in as few pull requests as it can.
+# Every Monday at 6am (New York time) Dependabot opens at most one pull
+# request per kind of package, bundling every update of that kind: one
+# for the actions in .github/workflows/ (still pinned to full commit
+# SHAs), and one for each kind the project's first build adds below
+# (npm, pip, docker), when it picks the stack.
+# No two of them touch the same file, so merging one never puts another
+# out of date. None waits for a label, and none merges itself: Justin merges every
+# pull request here.
 #
-# The template pins only actions now (spec A27: no stack recipes, so no
-# npm, pip or Docker packages of its own). Its one entry runs on the same
-# day and time as a new project's (Monday, 6am New York time) and keeps at
-# most two pull requests open. test/dependabot_test.sh holds this file to
-# that shape.
+# Every entry keeps this shape (the template's test/dependabot_test.sh
+# holds new projects to it): weekly on the same day and time, one group
+# matching everything, majors included, and at most one open pull request,
+# so a red bundle isn't joined by another: next week's updates go into the
+# same one.
 version: 2
 updates:
-  # The actions. The root workflows are copies of the ones in recipes/base/,
-  # so a bump has to land in both folders in the same pull request or the
-  # root check fails. Only group-by: dependency-name does that across
-  # folders, and it makes one PR per action: two actions are pinned
-  # (checkout, create-github-app-token), so at most two PRs a week.
   - package-ecosystem: github-actions
-    directories:
-      - /
-      - /recipes/base/.github/workflows
+    directory: /
     schedule:
       interval: weekly
       day: monday
       time: "06:00"
       timezone: America/New_York
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 1
     groups:
       actions:
-        group-by: dependency-name
+        patterns: ["*"]
+        update-types: [major, minor, patch]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/New_York
+    open-pull-requests-limit: 1
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: [major, minor, patch]
