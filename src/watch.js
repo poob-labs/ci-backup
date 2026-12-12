@@ -158,22 +158,45 @@ async function stuckRuns(github, at) {
   return found;
 }
 
-// Cancel each stuck run that may start again, wait for it to finish
-// cancelling, then re-run its failed and cancelled jobs (A4).
+// Cancel each stuck run that may start again, wait for them to finish
+// cancelling, then re-run their failed and cancelled jobs (A4). They're
+// cancelled together and share one wait of CANCEL_WAIT_MS, so a large
+// outage can't spend the job's time limit on runs that won't cancel.
 async function restart(github, stuck, { sleep, now }) {
   const counts = { started: 0, failed: 0 };
+  let waiting = [];
   for (const { repo, run } of stuck) {
     if (!restartable(run)) continue;
     const path = `/repos/${OWNER}/${repo}/actions/runs/${run.id}`;
     try {
       await github.post(`${path}/cancel`);
-      const until = now() + CANCEL_WAIT_MS;
-      for (;;) {
+      waiting.push(path);
+    } catch {
+      counts.failed += 1;
+    }
+  }
+  const until = now() + CANCEL_WAIT_MS;
+  const cancelled = [];
+  while (waiting.length) {
+    const still = [];
+    for (const path of waiting) {
+      try {
         const current = await github.get(path);
-        if (current?.status === "completed") break;
-        if (now() >= until) throw new Error("still cancelling");
-        await sleep(POLL_MS);
+        (current?.status === "completed" ? cancelled : still).push(path);
+      } catch {
+        counts.failed += 1;
       }
+    }
+    waiting = still;
+    if (!waiting.length) break;
+    if (now() >= until) {
+      counts.failed += waiting.length;
+      break;
+    }
+    await sleep(POLL_MS);
+  }
+  for (const path of cancelled) {
+    try {
       await github.post(`${path}/rerun-failed-jobs`);
       counts.started += 1;
     } catch {

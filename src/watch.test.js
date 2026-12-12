@@ -130,3 +130,40 @@ test("the entry runs one look with the process's own settings and sets the exit 
     if (saved !== undefined) process.env.BOT_TOKEN = saved;
   }
 });
+
+test("eight runs that won't cancel and one that will: one shared wait, and the ninth starts again", async () => {
+  let clock = Date.now();
+  let slept = 0;
+  const old = new Date(Date.now() - 20 * 60 * 1000).toISOString();
+  const runs = Array.from({ length: 9 }, (_, i) => ({ id: 100 + i, run_attempt: 1, path: ".github/workflows/check.yml" }));
+  const jobs = Object.fromEntries(runs.map((r) => [r.id, [{ status: "queued", labels: ["pool"], created_at: old }]]));
+  const base = routes({ repos: [{ name: "app", owner: { login: "poob-labs" } }], runs: { app: runs }, jobs });
+  const gh = await startStandIn(
+    new Proxy(
+      {},
+      {
+        get: (_, key) => (call) => {
+          if (call.method === "GET" && /\/actions\/runs\/108$/.test(call.path)) return { body: { status: "completed" } };
+          if (call.method === "GET" && /\/actions\/runs\/107$/.test(call.path)) return { status: 502, body: {} };
+          return base[key](call);
+        },
+      },
+    ),
+  );
+  const lines = [];
+  const code = await main({
+    env: { BOT_TOKEN: "t", GITHUB_API_URL: gh.url },
+    out: (text) => lines.push(text),
+    now: () => clock,
+    sleep: async (ms) => {
+      slept += ms;
+      clock += ms;
+    },
+  });
+  const calls = gh.calls;
+  await gh.close();
+  assert.equal(code, 0);
+  assert.equal(lines[0], "switched on: a job waited over 10 minutes for the pool; started 1 run again, 8 couldn't be");
+  assert.ok(slept >= CANCEL_WAIT_MS && slept < CANCEL_WAIT_MS + 10 * 1000, `one shared wait (slept ${slept} ms)`);
+  assert.deepEqual(calls.filter((c) => c.path.endsWith("/rerun-failed-jobs")).map((c) => c.path), ["/repos/poob-labs/app/actions/runs/108/rerun-failed-jobs"]);
+});

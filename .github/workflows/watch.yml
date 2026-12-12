@@ -17,8 +17,11 @@ on:
 permissions:
   contents: read
 
+# One look at a time. `queue: max` keeps every waiting look in line
+# (GitHub otherwise replaces a waiting run with the next one).
 concurrency:
   group: watch
+  queue: max
   cancel-in-progress: false
 
 jobs:
