@@ -1,0 +1,4 @@
+# Made by project-template's scripts/scaffold.sh. While this note is here,
+# running the scaffold again changes nothing. Nothing else reads it.
+name: ci-backup
+date: 2026-12-12
