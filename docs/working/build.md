@@ -1,7 +1,7 @@
 # Building one issue
 
-How a thread builds one issue: the code, its tests, a draft pull request,
-and marking it ready. The rules for every job are in `docs/WORKING.md`;
+How a thread builds one issue: the code, its tests, and a pull request
+opened ready. The rules for every job are in `docs/WORKING.md`;
 this document doesn't repeat them.
 
 ## When this is your job
@@ -36,14 +36,16 @@ for a pull request from it.
 
 - **No branch yet:** start it from `main`, and do the work below.
 - **A branch, but no pull request:** an earlier thread stopped part way.
-  Carry on from what the branch has, redo nothing that works, and open the
-  draft as soon as you push.
-- **An open pull request that is still a draft:** read the line at the top
-  of its body (what's done, what's next) and carry on from there.
+  Carry on from what the branch has (the issue's last comment says what's
+  done and what's next), redo nothing that works, and open the pull
+  request once the whole check passes.
+- **An open draft:** it waits on Justin's yes in the chat. Read the line
+  at the top of its body (what's done, what's next) and carry on from
+  there.
 - **An open pull request with a red check:** that's the next step;
   follow `docs/working/red-check.md`, on the same branch.
-- **An open pull request, green and marked ready:** go to "Before you
-  end" and stay with it.
+- **An open pull request, green:** go to "Before you end" and stay with
+  it.
 - **Merged:** there is nothing left to build. Tell Justin it's done.
   **Closed without merging:** don't reopen it; tell Justin and ask whether
   to start again.
@@ -90,7 +92,8 @@ for a pull request from it.
 
 ### The checklist
 
-Go through each of these on your own change before you mark it ready. The
+Go through each of these on your own change before you open the pull
+request. The
 pull request's body says each one is done, a line each.
 
 - Every failure path ends red and named: no error reported as success, no
@@ -147,10 +150,12 @@ pull request's body says each one is done, a line each.
 
 ## The pull request
 
-Open it as a draft with the first pushed commit, from your branch to
-`main`. Its title says what changed: it becomes the commit on `main`. Its
-body follows `.github/pull_request_template.md` where the repo has one,
-and holds:
+Open it ready, not a draft, from your branch to `main`, once the whole
+check passes on the pushed branch, it is up to date with `main`
+(`docs/WORKING.md`) and the checklist is done. Open it yourself: nobody
+else will. Opened, it is reviewed and can merge, so never open it early.
+Its title becomes the commit on `main`. Its body follows
+`.github/pull_request_template.md` where the repo has one, and holds:
 
 - a line at the top: what's done and what's next, kept true as you go;
 - `Closes #N`, with the issue's number;
@@ -160,41 +165,36 @@ and holds:
 - your session's link on a line of its own, where you have one;
 - `## After merge` as the last section (`docs/WORKING.md`).
 
-GitHub's `check` is red on a draft, saying it runs when the pull request
-is marked ready. That is meant: nothing to fix.
-
-**From draft to `main`.** Once the whole check passes on the pushed
-branch and the checklist is done:
-
-1. Ask Codex for its review, in a comment on the pull request and never
-   in the body:
-   `gh api repos/{owner}/{repo}/issues/N/comments -f body='@codex review'`
+1. Codex reviews the pull request by itself when it opens, and each push
+   after. `check` runs once, in full, and waits up to ten minutes for
+   Codex's answer on the newest commit.
 2. Fix or answer each finding and resolve its conversation, as
-   `docs/working/review-findings.md` says. Two rounds at most.
-3. Bring the branch up to date with `main` as `docs/WORKING.md` says,
-   then mark the pull request ready yourself: nobody else will. `check`
-   now runs once, in full, and waits up to ten minutes for Codex's answer
-   on that commit.
-4. Green, not a draft, every conversation resolved: it merges itself
-   where the repo's `merge` property is `auto`. Otherwise it waits for
-   Justin: tell him it's ready.
+   `docs/working/review-findings.md` says, then push. Two rounds at most.
+3. Green, every conversation resolved: it merges itself where the repo's
+   `merge` property is `auto`. Otherwise it waits for Justin: tell him
+   it's ready.
 
-After a push to a pull request that is already ready, ask Codex again
-with the same comment: it doesn't review a later push by itself. By
-tier: a `small` or `normal` task is marked ready as soon as steps 1 to 3
-are done; a `risky` one only when Codex reviewed its last commit and
-every finding is resolved, or after Justin says go in the chat. If Codex
-didn't answer, a risky one stays a draft: tell Justin it waits for his go.
+Never ask Codex in a comment, and never write its name with an at sign in
+a comment or the body: its automatic review answers each push, and asking
+starts a second review of the same commit. By tier: a `small`, `normal`
+or `risky` task opens ready the same way; on a `risky` one, stay until
+Codex reviewed its last commit and every finding is resolved, and if
+`check/codex` says Codex didn't answer, tell Justin in the chat.
+
+A draft is only for a pull request that must wait on Justin's yes in the
+chat (the method's wording, a spec change). `check` is red on a draft:
+that is meant. Mark it ready on his yes, and Codex reviews it then.
 
 ## Before you end
 
-- After marking it ready, stay until the checks have answered and it has
+- After opening it, stay until the checks have answered and it has
   merged or waits for Justin. A red check goes to
   `docs/working/red-check.md`; Codex's findings go to
   `docs/working/review-findings.md`. Come back here when they're settled.
   If nothing has answered within an hour, tell Justin.
-- Ending with the job unfinished: update the line at the top of the body,
-  push what you have, leave `in-progress` on the issue and say in a
-  comment where the job stands and what the next step is.
+- Ending with the job unfinished: push what you have, open no pull request
+  while the check fails (if one is open, update its top line), leave
+  `in-progress` on the issue and say in a comment where the job stands
+  and what the next step is.
 - Last, tell Justin in the chat, in plain words: what was built, whether
   it merged or what it waits for, and any `- [ ] Needs Justin:` line.

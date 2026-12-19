@@ -98,7 +98,8 @@ holding its key, which only `main` may use.
 - There's no review gate. If the change touches deploy, data or money, run
   `/code-review` on your own diff and fix what it finds before opening.
 - `check` is the only required status. Nothing merges itself: Justin
-  merges a green, non-draft PR. Keep it a draft until it's ready.
+  merges a green, non-draft PR. Open it ready once your check passes:
+  Codex reviews it and each push by itself (never ask it in a comment).
 - Red CI: fix the cause on the same branch, as `docs/WORKING.md` says. Never
   skip, delete or loosen a test to get green.
 

@@ -42,7 +42,7 @@ What each red status means, and what you do:
 | Status | What it means | What you do |
 |---|---|---|
 | `check/pr-body` | The body has no `## After merge` section in its shape: `none`, or only `- [ ]` lines, and nothing after it | Fix the body; a section still headed `## Jarvis: after merge` gets the new heading. An edit to the body runs the check again; no commit is needed |
-| `check/gate` | The repo's own check failed: `scripts/check.sh --install`, then `scripts/check.sh`. On a draft it is red by design and says "a draft: the check runs when it's marked ready" | On a draft: nothing to fix; it runs when `docs/working/build.md` marks the pull request ready. Otherwise read the failing step's log, find the cause, fix it |
+| `check/gate` | The repo's own check failed: `scripts/check.sh --install`, then `scripts/check.sh`. On a draft it is red by design and says "a draft: the check runs when it's marked ready" | On a draft (one that waits on Justin's yes): nothing to fix; it runs when the pull request is marked ready on his yes. Otherwise read the failing step's log, find the cause, fix it |
 | `check/working-docs` | This repo's copy of the working documents is behind the source or was edited (`docs/WORKING.md`, "When these documents are out of date") | Never edit the documents. Let the update from `org/working-docs` merge, then run your own check again |
 | `check/codex` | Never red: it only says what Codex answered (found nothing, left findings, didn't answer) | Findings go to `docs/working/review-findings.md` |
 
@@ -61,7 +61,7 @@ gh api repos/{owner}/{repo}/pulls/N --jq '{draft, mergeable, mergeable_state}'
   always has a branch; if Justin named one that doesn't exist, tell him.
 - **A branch, but no pull request:** there is no check to read. If it's
   your build's branch, go back to `docs/working/build.md` and open the
-  draft.
+  pull request once the whole check passes.
 - **An open pull request, red:** fix it below, on the same branch and the
   same pull request.
 - **An open pull request, green:** nothing is red now. An earlier thread
@@ -119,8 +119,8 @@ gh api repos/{owner}/{repo}/pulls/N --jq '{draft, mergeable, mergeable_state}'
   what fixed it.
 - Replace the check's last lines in the body with those of your newest
   passing run.
-- A draft stays a draft and a ready one stays ready: marking it ready is
-  the build's step (`docs/working/build.md`), not this job's.
+- A draft stays a draft and a ready one stays ready: a draft is marked
+  ready only on Justin's yes (`docs/working/build.md`), not by this job.
 
 ## Before you end
 
