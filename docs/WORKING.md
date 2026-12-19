@@ -125,18 +125,22 @@ GitHub name, so the chat is the only way you reach him.
 once Claude refuses. So work so that stopping at any moment is safe:
 
 - commit and push each step that passes;
-- open your pull request as a draft early, with the first pushed commit;
-- keep a line at the top of the body saying what's done and what's next.
+- keep a comment on the issue saying what's done and what's next, and
+  once the pull request is open, a line at the top of the body;
+- open the pull request only once the whole check passes: it opens ready,
+  Codex reviews it and it can merge, so never open it early.
 
-Whoever carries on reads the branch and that line.
+Whoever carries on before your usage limit lifts reads the branch, that
+comment and that line.
 
-**Up to date with `main`.** Before marking a pull request ready, and each
-time you come back to it, ask GitHub whether it still merges (`gh api
-repos/{owner}/{repo}/pulls/N --jq .mergeable`). A comment saying it now
-conflicts with `main` means the same. Then merge `main` into your branch
-(a merge, never a rebase or a force-push), settle the conflict changing
-nothing else, run the check again and push. If it was already ready, ask
-Codex again (`docs/working/build.md`).
+**Up to date with `main`.** Before opening a pull request, fetch `main`
+and merge it into your branch (`git fetch origin main && git merge
+origin/main`). Each time you come back to an open one, ask GitHub whether
+it still merges (`gh api repos/{owner}/{repo}/pulls/N --jq .mergeable`);
+a comment saying it now conflicts with `main` means the same, and so
+does the merge. Always a merge, never a rebase or a force-push: settle
+any conflict changing nothing else, run the check again and push. On an open pull request,
+Codex reviews that push by itself (`docs/working/build.md`).
 
 ## Filling in the blanks
 
@@ -194,7 +198,7 @@ your own care keeps them):
 | One job at a time in a repo |
 | Staying off files another open pull request touches |
 | Task order: `After:` lines, and tests merged before any build |
-| A build stays a draft until it has been reviewed |
+| A build's pull request opens only once its whole check passes |
 | The locked acceptance tests change only by a build taking its own task's markers off |
 | The builder's checklist (A19) |
 | New behaviour has a test; a fix has a test that failed before it |

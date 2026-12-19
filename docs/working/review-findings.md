@@ -1,8 +1,8 @@
 # Answering Codex's review
 
 How a thread answers what Codex found on its pull request. Codex is the
-second look at every change: it reviews a pull request when asked in a
-comment, and by itself when a draft is marked ready. The rules for every
+second look at every change: it reviews a pull request by itself when it
+opens ready, when a draft is marked ready, and on each push after. The rules for every
 job are in `docs/WORKING.md`; this document doesn't repeat them.
 
 ## When this is your job
@@ -81,14 +81,16 @@ gh api -X POST repos/{owner}/{repo}/pulls/N/ccr/comments/ID/resolve
 unresolved one holds the merge. Small suggestions outside the issue
 don't block: reply that it's a follow-up, list it in the body, resolve.
 
-**Ask Codex again** after a fix is pushed, in a comment on the pull
-request (the comment is in `docs/working/build.md`). **Two rounds at
-most.** If the second review still has findings, fix or answer those,
+**Codex reviews again by itself** after a fix is pushed: wait for that
+answer, and never ask it in a comment. **Two rounds at most.** If the second review still has findings, fix or answer those,
 resolve them, say in the body what is left, tell Justin in the chat, and
 go on only on his word.
 
 **Codex didn't answer** (it is over its limit, down, or not set up in
-this repo): nothing you can fix. The gate goes ahead after its wait. Say
+this repo): nothing you can fix. The gate goes ahead after its wait. If
+Codex said nothing at all on the pull request, its automatic review is
+likely off for this repo: tell Justin in the chat which repo to switch on
+in Codex's settings, and don't ask Codex in a comment instead. Say
 in the body that there was no second look; your own checklist in
 `docs/working/build.md` was then the only one, so go through it with
 care. Don't push a commit just to get a fresh review.
