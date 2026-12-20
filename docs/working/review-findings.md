@@ -77,6 +77,15 @@ gh api -X POST repos/{owner}/{repo}/pulls/N/ccr/comments/ID/resolve
   code): reply on the conversation saying why, citing the spec's words.
   Never change the spec to fit the code.
 
+**One way lacks it: look at every way.** When a finding shows that one
+way of doing a thing (a page, a chat command, the Assistant API, a job
+on a timer) lacks a test, a check or a record, look at every other way
+the same thing can be done before you push: the criterion's list first,
+then the code. Fix what is missing in all of them. Your reply on the
+conversation says which ways you looked at, which tests you added and
+what is left as a follow-up. So one finding costs one round, not one for
+each way.
+
 **Either way, resolve the conversation** once you have replied: an
 unresolved one holds the merge. Small suggestions outside the issue
 don't block: reply that it's a follow-up, list it in the body, resolve.
