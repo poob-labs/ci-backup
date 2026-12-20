@@ -86,11 +86,12 @@ parts after this one are for a plan you write yourself, and are what you check
 Codex's against.
 
 - **Check** the shapes "The spec and the plan" gives; every criterion testable
-  from outside and covered by a task; every screen's task naming its approved
-  mockup, its HTML and both pictures there; the Assistant API and the dependency
-  checks where the plan needs them; the repo as it is (the code, the spec's
-  criteria, tasks built or being built, the brief's gotchas, "Lessons from
-  reviews"); and the diff: no secret.
+  from outside and covered by a task; every way a thing can be done named in its
+  criterion; every screen's task naming its approved mockup, its HTML and both
+  pictures there; the Assistant API and the dependency checks where the plan
+  needs them; the repo as it is (the code, the spec's criteria, tasks built or
+  being built, the brief's gotchas, "Lessons from reviews"); and the diff: no
+  secret.
 - **Only shape** (a number, a task's paragraph form, the body's sections): fix
   it on the same branch, changing no meaning, and say each fix in one comment on
   the pull request.
@@ -107,12 +108,13 @@ Codex's against.
   nothing there. They must say the same of what crosses and of the order; a
   difference is substance. Plans may merge in any order, but no task that waits
   on another repo's task is built before that one has merged.
-- **Substance** (a criterion that can't be tested as worded, a clash with the
-  spec or the code, a decision left open, a task too large for one session) is
-  never yours to settle. Tell Justin in the chat, as one short numbered list in
-  plain words with your pick for each; it stays a draft until he answers there
-  or Codex pushes the change. Two rounds at most, then the plan goes ahead as
-  Justin says.
+- **Substance** (a criterion that can't be tested as worded, a criterion that
+  names one way where the repo has several, a clash with the spec or the code, a
+  decision left open, a task too large for one session) is never yours to
+  settle. Tell Justin in the chat, as one short numbered list in plain words
+  with your pick for each; it stays a draft until he answers there or Codex
+  pushes the change. Two rounds at most, then the plan goes ahead as Justin
+  says.
 - **A clean plan:** run the repo's check, read the newest commit again and check
   any push since your own look, then mark it ready: this draft waits on your
   check, not on Justin's yes. Tell him for his information, not his approval:
@@ -207,6 +209,11 @@ version and built with the features (Justin, Nov 9, 2026). A spec with a
   each testable from outside: what a user or a caller sees, not how the
   code does it. Numbers never change; a dropped one is struck out
   (`~~A4.~~`).
+- **Every way a thing can be done:** a criterion about something that can be
+  done in more than one way or place (a page, a chat command, the Assistant API,
+  a job on a timer) names each one, and for each says what happens when it
+  works, when it is refused and when only part of it works. A way that isn't
+  supported is named as not supported. A small table is the usual shape.
 - `docs/PLAN.md`: the architecture (the pieces, a file tree, the
   decisions), then the milestones and one numbered task list in build
   order, in exactly this shape, since the issues are filed from it:
