@@ -70,7 +70,7 @@ what Justin asks fits none of the five, say so in the chat and ask him.
 
 **The sign.** A job is running when an open issue has the label
 `in-progress`, or when an open pull request exists that isn't Dependabot's
-and isn't from the branch `org/working-docs` (the org's bot).
+and isn't from the branch `org/shared-files` (the org's bot).
 
 **Before starting**, list both: the open issues labelled `in-progress`,
 and the open pull requests. If either shows a job that isn't the one you
@@ -191,9 +191,9 @@ Read here which rules nothing but your own care keeps.
 | Squash merges only; the branch goes after the merge | repo settings the org keeps |
 | A draft never merges itself | the org's merge bot |
 
-**Enforced once the org's follow-up is built** (F2): a repo's copy of the
-documents matches the source. The source's wording changes only on
-Justin's yes in the chat.
+**Kept by the org's bot:** a repo's copy of the documents matches the
+source ("When these documents are out of date", below). The source's
+wording changes only on Justin's yes in the chat.
 
 **Instructions only** (nothing but these documents asks for them, so only
 your own care keeps them):
@@ -226,9 +226,10 @@ to fix a typo. The text lives in `poob-labs/project-template`, and a
 change to it needs Justin's yes. If a document is wrong, tell Justin what
 and why in the chat.
 
-The status `check/working-docs` goes red when this repo's copy is behind
-the source or was edited. The org's bot brings the update as a pull
-request from the branch `org/working-docs`. Let that pull request merge;
-don't change it. Then run your own check again.
+No status goes red when this repo's copy is behind the source or was
+edited. Once a day the org's bot opens one pull request, from the branch
+`org/shared-files`, in each repo that is behind. Let that pull request
+merge; don't change it. Then bring `main` into your branch and run your
+own check again.
 
-If no update has come within an hour of the red status, tell Justin.
+If a copy is still behind after two days, tell Justin.

@@ -43,7 +43,6 @@ What each red status means, and what you do:
 |---|---|---|
 | `check/pr-body` | The body has no `## After merge` section in its shape: `none`, or only `- [ ]` lines, and nothing after it | Fix the body; a section still headed `## Jarvis: after merge` gets the new heading. An edit to the body runs the check again; no commit is needed |
 | `check/gate` | The repo's own check failed: `scripts/check.sh --install`, then `scripts/check.sh`. On a draft it is red by design and says "a draft: the check runs when it's marked ready" | On a draft (one that waits on Justin's yes): nothing to fix; it runs when the pull request is marked ready on his yes. Otherwise read the failing step's log, find the cause, fix it |
-| `check/working-docs` | This repo's copy of the working documents is behind the source or was edited (`docs/WORKING.md`, "When these documents are out of date") | Never edit the documents. Let the update from `org/working-docs` merge, then run your own check again |
 | `check/codex` | Never red: it only says what Codex answered (found nothing, left findings, didn't answer) | Findings go to `docs/working/review-findings.md` |
 
 **Green, but it doesn't merge?** Three things hold a green pull request:
