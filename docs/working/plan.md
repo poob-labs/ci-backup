@@ -1,13 +1,17 @@
 # Planning a chunk of work
 
-The plan job, for a thread: interview Justin, show him mockups for any
-screen, write `docs/SPEC.md` and `docs/PLAN.md`, open the planning pull
-request, and once it has merged, file one issue per task. The rules every
-job keeps are in `docs/WORKING.md`, and aren't repeated here. You write no
+The plan job. Justin plans with Codex ("When Codex plans", at the end), and a
+thread checks that plan, then files one issue per task. Asked to plan instead, a
+thread interviews Justin, shows him mockups for any screen, writes
+`docs/SPEC.md` and `docs/PLAN.md` and opens the planning pull request. The rules
+every job keeps are in `docs/WORKING.md`, and aren't repeated here. You write no
 code and no acceptance tests (`docs/working/tests.md` is the next job).
 
 ## When this is your job
 
+- A draft pull request titled `Plan: ...` from a branch that starts
+  `codex/plan-` is open, and you were started for it or Justin said the plan is
+  up. Codex wrote it with him; you check it ("A plan Codex wrote").
 - Justin wants something new planned: a new project made from the
   template, or the next chunk of work on a repo that already exists.
 - Justin wants a plan that already merged changed: a task reworded, split,
@@ -58,7 +62,67 @@ one you file titled `Plan: <the plan's name>`, with `in-progress` on it
   is in its comments or in the chat. Carry on with it, and close that
   issue once it's settled.
 
+**Codex's draft plan** is the job you carry on, not a job in your way:
+
+- Read its changed files first. Only the plan's files ("When Codex plans") make
+  it a plan: if it changes anything else, change nothing, tell Justin which
+  files, and stop. The branch's name only finds it.
+- Put `in-progress` on the plan's issue (file it, and add `Closes #N` to the
+  body, where Codex couldn't). Comment there with your session's link, the pull
+  request's number and the commit you are checking: that is your claim. Then
+  read the issue's comments again: the earliest claim for the pull request wins,
+  whatever commit it names, so if yours isn't it, stop and say so in one line. A
+  later push changes which commit is checked, never whose plan it is.
+- Only a thread the project's chat starts on Justin's word takes a plan over
+  from the thread that claimed it, before the merge or after it, saying so in a
+  comment. Started again after the merge, file only the issues still missing.
+
 ## Do the work
+
+### A plan Codex wrote
+
+Don't interview Justin or redo the screens: the plan's decisions are his. The
+parts after this one are for a plan you write yourself, and are what you check
+Codex's against.
+
+- **Check** the shapes "The spec and the plan" gives; every criterion testable
+  from outside and covered by a task; every way a thing can be done named in its
+  criterion; every screen's task naming its approved mockup, its HTML and both
+  pictures there; the Assistant API and the dependency checks where the plan
+  needs them; the repo as it is (the code, the spec's criteria, tasks built or
+  being built, the brief's gotchas, "Lessons from reviews"); and the diff: no
+  secret.
+- **Only shape** (a number, a task's paragraph form, the body's sections): fix
+  it on the same branch, changing no meaning, and say each fix in one comment on
+  the pull request.
+- **A tier is not shape:** it sets the issue's label and how long a build stays
+  with Codex's review. Write a missing `Tier:` line only where the task plainly
+  fits one tier, the larger where two could fit, and name it in your comment and
+  to Justin. Never lower one Codex wrote; too low, or unclear, is substance.
+- **A changed criterion's test** (the body lists them under `Changed
+  criteria:`): change it on the same branch before you mark the pull request
+  ready, marked as `docs/working/tests.md` says and only as far as the criterion
+  changed. You add no other file to Codex's plan; a new criterion's tests stay
+  the tests job's.
+- **Other repos' drafts,** where the plan names them: read each, changing
+  nothing there. They must say the same of what crosses and of the order; a
+  difference is substance. Plans may merge in any order, but no task that waits
+  on another repo's task is built before that one has merged.
+- **Substance** (a criterion that can't be tested as worded, a criterion that
+  names one way where the repo has several, a clash with the spec or the code, a
+  decision left open, a task too large for one session) is never yours to
+  settle. Tell Justin in the chat, as one short numbered list in plain words
+  with your pick for each; it stays a draft until he answers there or Codex
+  pushes the change. Two rounds at most, then the plan goes ahead as Justin
+  says.
+- **A clean plan:** run the repo's check, read the newest commit again and check
+  any push since your own look, then mark it ready: this draft waits on your
+  check, not on Justin's yes. Tell him for his information, not his approval:
+  the link, three lines of summary and what you fixed. It merges itself where
+  the repo's `merge` is `auto`; elsewhere Justin merges.
+- **Once merged,** file the issues ("Filing the issues") and say the next job is
+  the acceptance tests. Nothing is built from the pull request's text: a build
+  reads the merged plan, on `main`.
 
 ### The interview
 
@@ -145,6 +209,11 @@ version and built with the features (Justin, Nov 9, 2026). A spec with a
   each testable from outside: what a user or a caller sees, not how the
   code does it. Numbers never change; a dropped one is struck out
   (`~~A4.~~`).
+- **Every way a thing can be done:** a criterion about something that can be
+  done in more than one way or place (a page, a chat command, the Assistant API,
+  a job on a timer) names each one, and for each says what happens when it
+  works, when it is refused and when only part of it works. A way that isn't
+  supported is named as not supported. A small table is the usual shape.
 - `docs/PLAN.md`: the architecture (the pieces, a file tree, the
   decisions), then the milestones and one numbered task list in build
   order, in exactly this shape, since the issues are filed from it:
@@ -298,3 +367,53 @@ gh api -X PATCH repos/{owner}/{repo}/issues/<n> -f state=closed -f state_reason=
 - Stopping before it merges (it waits for his yes, or you must stop)?
   Leave `in-progress` on and say in a comment that filing comes next.
 - If Justin wants a change before it merges, make it on the same branch.
+
+## When Codex plans
+
+For Codex, when Justin asks it for a plan: something new, a new project's first
+build, or a change to a plan that merged. A thread checks what you open ("A plan
+Codex wrote").
+
+- **Read** `CLAUDE.md`, "Rules for every job" in `docs/WORKING.md`, the spec,
+  the plan, and the open issues and pull requests. In "Do the work", every part
+  from "The interview" on holds for you as it is written. "See what's there
+  already", "The pull request" with "Filing the issues", and "Before you end"
+  are the thread's.
+- **Interview Justin and draw at any time,** even while another job runs: the
+  repo doesn't change. His answers go in the spec as his decisions, with the
+  date.
+- **Screens**, at both sizes, in your chat: two to four options for a new screen
+  or layout; one drawing where the change only adds to a screen that exists and
+  keeps its layout (he can ask for more). The approved HTML and both pictures go
+  in `docs/mockups/<short name>/approved/` either way. A planned screen needs no
+  `design` issue.
+- **The plan's files** are the only ones you change: `docs/SPEC.md`,
+  `docs/PLAN.md` and files under `docs/mockups/`; in a new project (its brief
+  still holds the scaffold's blanks) also the planning blanks of `CLAUDE.md` and
+  `README.md`, and nothing else in them. No code, no tests, no task issues.
+- **A changed criterion that has an acceptance test:** still write no test. List
+  each under `Changed criteria:` in the body, and the thread changes the test.
+- **More than one repo:** plan the feature with Justin once, then open one draft
+  per repo, each complete in its repo's own spec and plan. Each body links the
+  others and says in words what crosses between the repos, what each keeps doing
+  while the others aren't built, and the order of the builds. A task that waits
+  on another repo's task says so in its text: `After:` names only its own repo's
+  tasks.
+- **Before anything leaves your workspace,** and only once Justin has said the
+  plan is final: list the open `in-progress` issues and the open pull requests.
+  If either shows another job, open nothing and tell Justin which one is in the
+  way. Then branch from the newest `main` and count your criteria and task
+  numbers from what is there.
+- **The plan's issue:** titled `Plan: <the plan's name>`, with `in-progress` on
+  it. Can't file one? Say so on the body's first line, and the thread files it.
+- **The pull request:** one, a draft, from a branch whose name starts
+  `codex/plan-`, titled `Plan: <the plan's name>`. Its body follows
+  `.github/pull_request_template.md`: the plan in plain words (milestones and
+  tasks as a short table, each with its tier), Justin's decisions with their
+  dates, the defaults you chose for him, `Closes #N` for the plan's issue, and
+  `## After merge` with `none`. No open question: what is unsettled goes back to
+  Justin first.
+- **Never** mark it ready or merge it. A change Justin asks for while it is a
+  draft goes on the same branch; once the thread has marked it ready, push
+  nothing more: that is a change to a plan that merged. Never write your own
+  name with an at sign in a body or a comment.

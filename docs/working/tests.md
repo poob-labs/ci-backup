@@ -56,6 +56,10 @@ tasks. Then look for earlier work on it:
   acceptance folder (`tests/acceptance/` or `test/acceptance/`, whichever
   the repo uses, or the repo's test folder): Playwright for pages and HTTP
   APIs (its `request` fixture), pytest for Python, `node:test` otherwise.
+- A criterion that names more than one way or place a thing can be done (a
+  page, a chat command, the Assistant API, a job on a timer) gets a test for
+  each way and each outcome it names (it works, it is refused, only part of
+  it works), not one test for the criterion.
 - The Assistant API's criteria get tests like the rest: each read gives its
   documented shape, each write is stored and reads back, and a bad write
   is refused without changing anything.

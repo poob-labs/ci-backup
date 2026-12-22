@@ -18,7 +18,7 @@ A thread does one job, and reads only that job's document, in
 
 | Job | When it's yours | Read |
 |---|---|---|
-| Plan | Justin wants something new planned, or a merged plan changed | `docs/working/plan.md` |
+| Plan | Codex opened a draft plan pull request, or Justin asks you to plan or to change a merged plan | `docs/working/plan.md` |
 | Tests first | A plan has merged and its acceptance tests aren't written yet | `docs/working/tests.md` |
 | Build | Justin names an issue, or says to carry on with the plan | `docs/working/build.md` |
 | Red check | Your own pull request has a red check, or Justin asks you to fix one | `docs/working/red-check.md` |
@@ -76,6 +76,11 @@ and isn't from the branch `org/working-docs` (the org's bot).
 and the open pull requests. If either shows a job that isn't the one you
 were asked to carry on, start nothing: tell Justin which issue or pull
 request is in the way, and stop.
+
+**Codex's plan.** A draft pull request titled `Plan: ...` from a
+`codex/plan-` branch is the plan job, waiting for its check. The thread
+asked to check it carries it on, as `docs/working/plan.md` says; to any
+other thread it is a job in the way.
 
 **Claiming.** Every job has an issue: the one Justin named, or one you
 file with a title that says the job. First thing, put `in-progress` on it,
