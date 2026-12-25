@@ -25,7 +25,7 @@ job are in `docs/WORKING.md`; this document doesn't repeat them.
 |---|---|
 | Codex reviewed the commit and found nothing | No findings on that commit |
 | Codex left findings | Each conversation must be resolved before it merges |
-| Codex didn't answer in time, or its comments couldn't be read | No second look happened. The check went ahead |
+| Codex didn't answer (no review started within a minute, its review failed, or it ran out of time), or its comments couldn't be read | No second look happened. The check went ahead |
 
 - An unresolved conversation holds the merge, in every repo of the org:
   a pull request that is green but doesn't merge usually has one.
@@ -91,9 +91,11 @@ unresolved one holds the merge. Small suggestions outside the issue
 don't block: reply that it's a follow-up, list it in the body, resolve.
 
 **Codex reviews again by itself** after a fix is pushed: wait for that
-answer, and never ask it in a comment. **Two rounds at most.** If the second review still has findings, fix or answer those,
-resolve them, say in the body what is left, tell Justin in the chat, and
-go on only on his word.
+answer, and never ask it in a comment. **Two rounds at most.** If the
+second review still has findings, fix or answer those, but leave their
+conversations unresolved, so the pull request can't merge by itself. Say
+in the body what is left, tell Justin in the chat, and go on (resolving
+them) only on his word.
 
 **Codex didn't answer** (it is over its limit, down, or not set up in
 this repo): nothing you can fix. The gate goes ahead after its wait. If

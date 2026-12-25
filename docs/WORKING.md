@@ -65,7 +65,9 @@ what Justin asks fits none of the five, say so in the chat and ask him.
   `docs/progress/` true in the same pull request. The body ends with
   `## After merge`, its last section: `none`, or lines starting
   `- [ ] Needs Justin:` for the rare thing only he can do (a secret only
-  he can create). Nothing in it is for anyone to run, test or verify.
+  he can create). Nothing in it is for anyone to run, test or verify,
+  unless this repo's `CLAUDE.md` gives its threads steps of their own
+  there: those are yours to run and tick after the merge, never Justin's.
 - **`CLAUDE.md` wins** where it says how this repo works: its commands,
   its checks, its conventions.
 - **Stay with your own pull request.** A thread doesn't end when it opens
@@ -94,10 +96,12 @@ making the label if the repo lacks it, and comment on the issue with your
 session's link where you have one. Then list again: if another claim
 appeared meanwhile, take your own label off, tell Justin, and stop.
 
-**Letting go.** A merge closes the issue, and the label goes with it. If
-you end with the job unfinished, leave the label on and say in a comment
-where the job stands and what the next step is. Only the thread asked to
-carry that job on, or Justin, takes a stale label off.
+**Letting go.** A merge whose body says `Closes #N` closes the issue, and
+the label goes with it. A job that ends without one (someone else's pull
+request made green, nothing left to do): close its issue yourself and say
+why in a comment. If you end with the job unfinished, leave the label on
+and say in a comment where the job stands and what the next step is. Only
+the thread asked to carry that job on, or Justin, takes a stale label off.
 
 **Files.** Even with Justin's go-ahead to start beside other work, never
 change a file that any open pull request changes, Dependabot's and the
@@ -136,8 +140,9 @@ GitHub name, so the chat is the only way you reach him.
 once Claude refuses. So work so that stopping at any moment is safe:
 
 - commit and push each step that passes;
-- keep a comment on the issue saying what's done and what's next, and
-  once the pull request is open, a line at the top of the body;
+- keep a comment on the issue naming your branch and saying what's done
+  and what's next, and once the pull request is open, a line at the top of
+  the body;
 - open the pull request only once the whole check passes: it opens ready,
   Codex reviews it and it can merge, so never open it early.
 
