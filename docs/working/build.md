@@ -69,12 +69,11 @@ for a pull request from it.
   request: the assistant learns the API from it.
 - A page you add or change looks like its approved mockup in
   `docs/mockups/<short name>/approved/`. Add it to the repo's screenshot
-  list (`PAGES` in `tests/pages.spec.js`, in a project made from the
-  template) and remake its screenshots the repo's way (`CLAUDE.md` says
-  how; in a project made from the template, `scripts/check.sh
-  --update-screenshots`, which needs Docker). Look at each new picture
-  yourself before you commit it, and show the phone and desktop ones in
-  the body as images, saying what changed on screen.
+  list, where the repo has one, and remake its screenshots the repo's way
+  (`CLAUDE.md` says how; in a project made from the template,
+  `scripts/check.sh --update-screenshots`, which needs Docker). Look at
+  each new picture yourself before you commit it, and show the phone and
+  desktop ones in the body as images, saying what changed on screen.
 - Changing CI (a workflow, `scripts/check.sh`, `.claude/settings.json`, a
   test runner's config, anything under `actions/`), deleting or dropping
   a test, adding a skip marker or changing a screenshot: say what and why
@@ -93,8 +92,7 @@ for a pull request from it.
 ### The checklist
 
 Go through each of these on your own change before you open the pull
-request. The
-pull request's body says each one is done, a line each.
+request. The pull request's body says each one is done, a line each.
 
 - Every failure path ends red and named: no error reported as success, no
   `exit 0` having done nothing, no hang.
@@ -166,8 +164,9 @@ Its title becomes the commit on `main`. Its body follows
 - `## After merge` as the last section (`docs/WORKING.md`).
 
 1. Codex reviews the pull request by itself when it opens, and each push
-   after. `check` runs once, in full, and waits up to ten minutes for
-   Codex's answer on the newest commit.
+   after. `check` runs once, in full, then waits for Codex's answer on the
+   newest commit: ten minutes at most, one if no review has started, none
+   if its review failed.
 2. Fix or answer each finding and resolve its conversation, as
    `docs/working/review-findings.md` says, then push. Two rounds at most.
 3. Green, every conversation resolved: it merges itself where the repo's
@@ -183,7 +182,8 @@ Codex reviewed its last commit and every finding is resolved, and if
 
 A draft is only for a pull request that must wait on Justin's yes in the
 chat (the method's wording, a spec change). `check` is red on a draft:
-that is meant. Mark it ready on his yes, and Codex reviews it then.
+that is meant. Mark it ready on his yes, and Codex reviews it then:
+`gh api -X POST repos/{owner}/{repo}/pulls/N/ccr/ready_for_review`.
 
 ## Before you end
 
