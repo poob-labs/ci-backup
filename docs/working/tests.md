@@ -13,8 +13,8 @@ aren't repeated here.
 A plan has merged, its issues are filed, and its acceptance tests aren't
 written yet: no test in the repo names its tasks. Justin asks for the
 tests, or says to carry on with the plan and this is the next step. A
-change to a merged plan writes its own changed tests (`docs/working/plan.md`);
-it isn't this job.
+change to a merged plan changes the tests of the criteria it changes
+(`docs/working/plan.md`); the tests of a criterion it adds are this job.
 
 ## Read
 
