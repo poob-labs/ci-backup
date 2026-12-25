@@ -31,10 +31,12 @@ built, and which wait.
 
 Then see which kind of plan this is:
 
-- **A new project** (made from the template): the spec, plan, brief and
-  README hold the scaffold's blanks, and there is no code yet. The plan's
-  first task picks the stack and sets it up with its check, as
-  `docs/GATE.md` says.
+- **A new project** (made from the template): its first build has merged
+  (the scaffold, the stack and its check, as `docs/GATE.md` says), and the
+  spec, plan, brief and README still hold the planning blanks. If the
+  scaffold hasn't run yet (the repo still holds `recipes/`), plan nothing:
+  the first build comes first, since the scaffold replaces the spec and
+  the plan. Tell Justin.
 - **A repo that already exists**: plan the next chunk and keep what's
   there. New criteria and milestones go at the end, and task numbers keep
   counting from the last one. No spec or plan yet? Make them in the shapes
@@ -104,8 +106,9 @@ Codex's against.
   ready, marked as `docs/working/tests.md` says and only as far as the criterion
   changed. You add no other file to Codex's plan; a new criterion's tests stay
   the tests job's.
-- **Other repos' drafts,** where the plan names them: read each, changing
-  nothing there. They must say the same of what crosses and of the order; a
+- **Other repos' drafts,** where the plan names them: read each that your
+  session can open, changing nothing there, and tell Justin which you
+  couldn't. They must say the same of what crosses and of the order; a
   difference is substance. Plans may merge in any order, but no task that waits
   on another repo's task is built before that one has merged.
 - **Substance** (a criterion that can't be tested as worded, a criterion that
@@ -116,10 +119,11 @@ Codex's against.
   pushes the change. Two rounds at most, then the plan goes ahead as Justin
   says.
 - **A clean plan:** run the repo's check, read the newest commit again and check
-  any push since your own look, then mark it ready: this draft waits on your
-  check, not on Justin's yes. Tell him for his information, not his approval:
-  the link, three lines of summary and what you fixed. It merges itself where
-  the repo's `merge` is `auto`; elsewhere Justin merges.
+  any push since your own look, then mark it ready (`docs/working/build.md`
+  has the command): this draft waits on your check, not on Justin's yes. Tell
+  him for his information, not his approval: the link, three lines of summary
+  and what you fixed. It merges itself where the repo's `merge` is `auto`;
+  elsewhere Justin merges.
 - **Once merged,** file the issues ("Filing the issues") and say the next job is
   the acceptance tests. Nothing is built from the pull request's text: a build
   reads the merged plan, on `main`.
@@ -163,8 +167,7 @@ before the spec is final: it is his one look at the work.
      from it titled `Mockups for plan "<the plan's name>"`, and post the
      pictures in it as images:
      `![B, phone](https://github.com/<owner>/<repo>/raw/<commit sha>/docs/mockups/...)`.
-     Once he has picked, close that pull request without merging it; its
-     branch stays.
+     Once he has picked, close that pull request without merging it.
   3. A **preview pane**, if your app shows one.
 - He picks one or mixes them; show a mix again. Commit the approved HTML
   and its two pictures to `docs/mockups/<short name>/approved/` on your
@@ -273,8 +276,9 @@ Justin's decisions, then `## Goal`, `## Who it's for`, `## Out of scope`,
   the build reads the same thing in both.
 - Leave tasks that are built, or being built, as they are.
 - A criterion is added, dropped or changed only when Justin said so, and
-  no further than he said. Its acceptance test changes in the same pull
-  request, marked as `docs/working/tests.md` says, and only as far as its
+  no further than he said. A changed or dropped one's acceptance test
+  changes in the same pull request (an added one's tests are the tests
+  job's), marked as `docs/working/tests.md` says, and only as far as its
   criterion did. Say in the body what changed and why, and tell Justin
   the same in one line.
 
