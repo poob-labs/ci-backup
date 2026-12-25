@@ -253,7 +253,10 @@ version and built with the features (Justin, Nov 9, 2026). A spec with a
 - **A new project**: fill every blank the scaffold left in `CLAUDE.md`,
   `README.md`, `docs/SPEC.md` and `docs/PLAN.md` (`git grep` for `TODO`
   followed by `(newproject)` finds them), and fix whatever the scaffold
-  got wrong in the brief. Leave the gate alone: `scripts/check.sh`, the
+  got wrong in the brief. Add the project's first `docs/progress/` file
+  here: it tells the check that planning is done, so a blank you forgot
+  fails this pull request, not a later build. Leave the gate alone:
+  `scripts/check.sh`, the
   workflows and `.claude/settings.json` are CI files, and a pull request
   that changes them says what and why in its body.
 - Run `scripts/check.sh` where the repo has one, and fix what it finds.
@@ -374,9 +377,9 @@ gh api -X PATCH repos/{owner}/{repo}/issues/<n> -f state=closed -f state_reason=
 
 ## When Codex plans
 
-For Codex, when Justin asks it for a plan: something new, a new project's first
-build, or a change to a plan that merged. A thread checks what you open ("A plan
-Codex wrote").
+For Codex, when Justin asks it for a plan: something new or a change to a plan
+that merged. A new project is planned after its first build, and that build
+isn't yours to plan. A thread checks what you open ("A plan Codex wrote").
 
 - **Read** `CLAUDE.md`, "Rules for every job" in `docs/WORKING.md`, the spec,
   the plan, and the open issues and pull requests. In "Do the work", every part
