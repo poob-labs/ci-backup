@@ -60,6 +60,43 @@ test("pool up and backup off: one off line, nothing written", async () => {
   assert.ok(calls.every((call) => call.method === "GET" && call.authorization === "Bearer t0ken"));
 });
 
+// The canary as it was on Dec 21 and 26, 2026: jobs for one busy box, over
+// 10 minutes in the queue, while the rest of the pool worked.
+const canaryWaiting = (repo = "org", more = {}) => ({
+  repos: [{ name: repo, owner: { login: "poob-labs" } }],
+  runs: { [repo]: [{ id: 9, run_attempt: 1, path: ".github/workflows/runner-canary.yml@main" }] },
+  jobs: { 9: [{ status: "queued", labels: ["pool", "box-gpu"], created_at: new Date(Date.now() - 24 * 60 * 1000).toISOString() }] },
+  ...more,
+});
+
+test("the canary's own jobs waiting over 10 minutes don't switch backup on", async () => {
+  const { code, lines, calls } = await run(canaryWaiting());
+  assert.equal(code, 0);
+  assert.deepEqual(lines, ["off: the pool is up"]);
+  assert.ok(calls.every((call) => call.method === "GET"));
+});
+
+test("a real job stuck beside the waiting canary still switches it on", async () => {
+  const both = canaryWaiting();
+  const real = stuck();
+  const { lines, calls } = await run({ repos: [...both.repos, ...real.repos], runs: { ...both.runs, ...real.runs }, jobs: { ...both.jobs, ...real.jobs }, runStatus: "completed" });
+  assert.deepEqual(lines, ["switched on: a job waited over 10 minutes for the pool; started 1 run again"]);
+  assert.ok(!calls.some((call) => call.method !== "GET" && call.path.includes("/runs/9/")), "the canary is left alone");
+});
+
+test("another org workflow's stuck job, or another repo's runner-canary.yml, still counts", async () => {
+  const check = canaryWaiting("org", { runs: { org: [{ id: 9, run_attempt: 1, path: ".github/workflows/check.yml" }] } });
+  for (const setup of [check, canaryWaiting("app")]) {
+    const { lines } = await run({ ...setup, runStatus: "completed" });
+    assert.match(lines[0], /^switched on: a job waited over 10 minutes for the pool/);
+  }
+});
+
+test("with no pool runner online, a waiting canary changes nothing: it switches on", async () => {
+  const { lines } = await run(canaryWaiting("org", { online: false }));
+  assert.deepEqual(lines, ["switched on: no pool runner online"]);
+});
+
 test("no group called pool is no pool runner online", async () => {
   const { lines } = await run({ groups: [{ id: 1, name: "Default" }] });
   assert.match(lines[0], /^switched on: no pool runner online$/);

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fc from "fast-check";
-import { canarySince, downReason, onlinePoolRunner, readBackup, restartWords, restartable, stuckJob, STUCK_AFTER_MS } from "./decide.js";
+import { canarySince, downReason, isCanary, onlinePoolRunner, readBackup, restartWords, restartable, stuckJob, STUCK_AFTER_MS } from "./decide.js";
 
 const NOW = Date.parse("2026-12-12T15:00:00Z");
 const at = (ms) => new Date(NOW - ms).toISOString();
@@ -43,6 +43,13 @@ test("the canary's path with a ref after it is still the canary", () => {
   assert.ok(!restartable({ run_attempt: 1, path: ".github/workflows/runner-canary.yml@main" }, "org"));
   assert.ok(!restartable({ run_attempt: 1, path: ".github/workflows/runner-canary.yml@refs/heads/main" }, "org"));
   assert.ok(restartable({ run_attempt: 1, path: ".github/workflows/check.yml@main" }, "org"));
+});
+
+test("the canary is runner-canary.yml in org, whatever ref follows, and nothing else", () => {
+  for (const ref of ["", "@main", "@refs/heads/try/x@y"]) assert.ok(isCanary({ path: `.github/workflows/runner-canary.yml${ref}` }, "org"));
+  assert.ok(!isCanary({ path: ".github/workflows/runner-canary.yml" }, "app"));
+  for (const path of [".github/workflows/check.yml", ".github/workflows/not-runner-canary.yml", ".github/workflows/check.yml@runner-canary.yml", "", undefined]) assert.ok(!isCanary({ path }, "org"));
+  assert.ok(!isCanary(undefined, "org"));
 });
 
 test("a workflow named runner-canary.yml in another repo isn't the canary", () => {
