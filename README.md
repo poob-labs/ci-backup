@@ -20,6 +20,7 @@ What one look does:
 
 - **Down** means no home runner (group `pool`, label `pool`) is online, or
   a job has waited over 10 minutes for `pool` or `pool-small`.
+  The canary's own jobs don't count: they wait for one box each.
 - **Switching on**: it writes the org variable `CI_BACKUP` (when, why, and
   the two runner values as they were), then points `CI_RUNS_ON` and
   `CI_RUNS_ON_SMALL` at GitHub's machines, then cancels each stuck run and

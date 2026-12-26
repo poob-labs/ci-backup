@@ -17,6 +17,7 @@ import {
   POOL_GROUP,
   canarySince,
   downReason,
+  isCanary,
   onlinePoolRunner,
   readBackup,
   restartWords,
@@ -139,7 +140,9 @@ async function poolRunnersOnline(github) {
   return runners.filter(onlinePoolRunner).length;
 }
 
-// Every stuck run in the repos the bot is installed on: { repo, run }.
+// Every stuck run in the repos the bot is installed on: { repo, run }. The
+// canary's never count (A2): its jobs wait for one box each, so they queue
+// behind that box's real work while the pool is fine.
 async function stuckRuns(github, at) {
   const repos = (await github.list("/installation/repositories", "repositories")).filter((repo) => String(repo?.owner?.login).toLowerCase() === OWNER);
   const found = [];
@@ -150,6 +153,7 @@ async function stuckRuns(github, at) {
       for (const run of runs) {
         if (seen.has(run.id)) continue;
         seen.add(run.id);
+        if (isCanary(run, repo.name)) continue;
         const jobs = await github.list(`/repos/${OWNER}/${repo.name}/actions/runs/${run.id}/jobs?filter=latest`, "jobs");
         if (jobs.some((job) => stuckJob(job, at))) found.push({ repo: repo.name, run });
       }

@@ -61,7 +61,8 @@ Words used below:
   `online`.
 - **A stuck job** is a job, in any repo the backup bot is installed on,
   whose status is `queued`, whose labels include `pool` or `pool-small`,
-  and that was created more than 10 minutes before the look. **A stuck
+  and that was created more than 10 minutes before the look. The canary's
+  own jobs are never stuck jobs (Justin, Dec 26, 2026; A2). **A stuck
   run** is a run with a stuck job.
 - **The canary** is the workflow `runner-canary.yml` in `poob-labs/org`.
 - **GitHub's machines** is the value `"ubuntu-24.04"` (with the quotes:
@@ -84,7 +85,9 @@ this repo's code.
 **A2.** Down. On each look, the pool is down when no pool runner is
 online, or when there is at least one stuck job. Otherwise it's up. A job
 waiting for a runner with other labels never counts, nor one in a repo the
-bot isn't installed on.
+bot isn't installed on, nor one of the canary's: each of those waits for
+one named box, so they queue behind that box's real work while the pool is
+fine.
 
 **A3.** Switching on. When backup is off and the pool is down, the
 watcher, in this order:
@@ -197,9 +200,11 @@ green with an `off:` line. GitHub turns a public repo's schedule off after
 - **A false alarm.** A burst that queues a job over 10 minutes switches
   CI to GitHub's machines until the canary passes. That costs the org's
   included GitHub minutes for private repos, not money unless the plan
-  runs out, and the move back is automatic. The weekly canary waiting on
-  a box that's off also counts as a stuck job and switches backup on,
-  which is true: part of the pool can't take jobs.
+  runs out, and the move back is automatic. The canary's own jobs did this
+  twice (Dec 21 and 26, 2026: about 1,390 minutes), so they no longer
+  count (A2). The price: with one box off and the other working, a canary
+  waiting for the box that's off no longer switches backup on. Real jobs
+  do, if the box that's left can't start them within 10 minutes.
 - **Re-runs that don't move.** If GitHub's re-run kept the old runner
   choice, a restarted run would wait again; a re-run is never restarted
   twice (A4), so it can't loop. Unverified until the first real outage:
